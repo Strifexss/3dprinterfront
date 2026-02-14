@@ -7,8 +7,11 @@ interface HeaderProps {
 
 export default function Header({ onOpenFilters }: HeaderProps) {
     return (
-        <header className="d-flex align-items-center justify-content-between py-3">
-            <h1 className="m-0 fs-2 fw-semibold">Clientes</h1>
+        <header className="d-flex align-items-center justify-content-between" style={{paddingTop: "2rem"}}>
+            <section>
+                <h1 className="m-0 fs-2 fw-semibold">Clientes</h1>
+                <p>Centralize, organize e gerencie seus clientes</p>
+            </section>
             <section className='d-flex gap-2 '>
                 <Button variant="primary">
                     <Plus size={18} /> Novo Cliente

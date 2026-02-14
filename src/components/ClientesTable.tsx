@@ -4,7 +4,16 @@ import useClientes from '../app/clientes/useClientes';
 import { columns, Cliente } from '../app/clientes/columns';
 
 const ClientesTable = () => {
-  const { clientesList } = useClientes();
+  const { clientesList, loading, error } = useClientes();
+
+  if (loading) {
+    return <p className="mb-0">Carregando clientes...</p>;
+  }
+
+  if (error) {
+    return <p className="mb-0 text-danger">{error}</p>;
+  }
+
   return (
     <ReactTable<Cliente>
       columns={columns}

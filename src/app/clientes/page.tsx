@@ -11,14 +11,17 @@ export default function ClientesPage() {
     const [showDrawer, setShowDrawer] = useState(false);
     return (
         <MainLayout>
-            <Header onOpenFilters={() => setShowDrawer(true)} />
-            <Drawer show={showDrawer} onHide={() => setShowDrawer(false)} />
-            <div className={showDrawer ? styles['blurred-content'] : ''}>
-                <FiltrosAtivos />
-                <section className="card p-3 border-0 shadow-sm">
-                    <ClientesTable />
-                </section>
-            </div>
+            <main className='d-flex flex-column gap-2'>
+                <Header onOpenFilters={() => setShowDrawer(true)} />
+                <Drawer show={showDrawer} onHide={() => setShowDrawer(false)} />
+                <div className={showDrawer ? styles['blurred-content'] : ''}>
+                    <FiltrosAtivos />
+                    <section className="card p-3 border-0 shadow-sm d-flex flex-column gap-2">
+                        <h4>Listagem de Clientes</h4>
+                        <ClientesTable />
+                    </section>
+                </div>
+            </main>
         </MainLayout>
     );
 }
