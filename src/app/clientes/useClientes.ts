@@ -59,7 +59,7 @@ const extractClients = (payload: ClientsApiResponse): ApiClient[] => {
   return [];
 };
 
-export default function useClientes() {
+export default function useClientes(filters?: { nome?: string; cpf_cnpj?: string; tipo_pessoa?: string }) {
   const fetchWithAuth = useFetchWithAuth();
   const [clientesList, setClientesList] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,14 @@ export default function useClientes() {
     setError(null);
 
     try {
-      const response = await fetchWithAuth('/api/clients', {
+      // Monta query string de filtros
+      const params = new URLSearchParams();
+      if (filters?.nome) params.append('nome', filters.nome);
+      if (filters?.cpf_cnpj) params.append('cpf_cnpj', filters.cpf_cnpj);
+      if (filters?.tipo_pessoa) params.append('tipo_pessoa', filters.tipo_pessoa);
+
+      const url = '/api/clients' + (params.toString() ? `?${params.toString()}` : '');
+      const response = await fetchWithAuth(url, {
         method: 'GET',
         credentials: 'include',
       });
@@ -88,7 +95,7 @@ export default function useClientes() {
     } finally {
       setLoading(false);
     }
-  }, [fetchWithAuth]);
+  }, [fetchWithAuth, filters?.nome, filters?.cpf_cnpj, filters?.tipo_pessoa]);
 
   useEffect(() => {
     void fetchClientes();
