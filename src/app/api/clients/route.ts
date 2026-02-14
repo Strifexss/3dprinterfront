@@ -41,3 +41,35 @@ export async function GET(req: NextRequest) {
 
 	return NextResponse.json(data ?? []);
 }
+
+export async function POST(req: NextRequest) {
+	if (!AUTH_SERVER_URL) {
+		return NextResponse.json({ error: 'AUTH_SERVER_URL is not configured' }, { status: 500 });
+	}
+
+	const token = getBearerToken(req);
+	if (!token) {
+		return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+	}
+
+	const body = await req.json();
+	const url = buildAuthUrl(CLIENTS_PATH);
+
+	const upstreamRes = await fetch(url, {
+		method: 'POST',
+		headers: {
+			Authorization: `Bearer ${token}`,
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+		body: JSON.stringify(body),
+		cache: 'no-store',
+	});
+
+	const data = await parseJsonSafe<unknown>(upstreamRes);
+	if (!upstreamRes.ok) {
+		return NextResponse.json(data ?? { error: 'Clients server error' }, { status: upstreamRes.status });
+	}
+
+	return NextResponse.json(data, { status: upstreamRes.status });
+}

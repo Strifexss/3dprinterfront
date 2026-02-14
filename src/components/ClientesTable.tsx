@@ -32,10 +32,11 @@ function SkeletonTable({ columnsCount = 7, rowsCount = 8 }) {
 
 interface ClientesTableProps {
   filters?: { nome?: string; cpf_cnpj?: string; tipo_pessoa?: string };
+  reloadKey?: number;
 }
 
-const ClientesTable = ({ filters }: ClientesTableProps) => {
-  const { clientesList, loading, error } = useClientes(filters);
+const ClientesTable = ({ filters, reloadKey }: ClientesTableProps) => {
+  const { clientesList, loading, error } = useClientes(filters, reloadKey);
 
   if (loading) {
     return <SkeletonTable columnsCount={columns.length} rowsCount={8} />;

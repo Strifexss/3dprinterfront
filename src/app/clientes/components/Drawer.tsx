@@ -42,7 +42,7 @@ export default function Drawer({ show, onHide, onFilter }: DrawerProps) {
         <h3 className='text-primary d-flex align-items-center gap-2'><SearchIcon /> Filtros</h3>
       </Offcanvas.Header>
       <Offcanvas.Body>
-        <form onSubmit={handleSubmit}>
+        <form id="clientes-filtros-form" onSubmit={handleSubmit}>
           <div className="mb-3">
             <label className="form-label">Nome</label>
             <input type="text" className="form-control" value={nome} onChange={e => setNome(e.target.value)} placeholder="Nome do cliente" />
@@ -59,12 +59,12 @@ export default function Drawer({ show, onHide, onFilter }: DrawerProps) {
               <option value="J">Jurídica</option>
             </select>
           </div>
-          <div className="d-flex gap-2">
-            <button type="submit" className="btn btn-primary">Filtrar</button>
-            <button type="button" className="btn btn-secondary" onClick={handleClear}>Limpar</button>
-          </div>
         </form>
       </Offcanvas.Body>
+      <div className="border-top bg-body p-3 d-flex gap-2" style={{ position: 'absolute', bottom: 0, left: 0, right: 0 }}>
+        <button form="clientes-filtros-form" type="submit" className="btn btn-primary w-50">Filtrar</button>
+        <button type="button" className="btn btn-secondary w-50" onClick={handleClear}>Limpar</button>
+      </div>
     </Offcanvas>
   );
 }

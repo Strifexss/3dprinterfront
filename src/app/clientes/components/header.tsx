@@ -3,9 +3,10 @@ import { Button } from "react-bootstrap";
 
 interface HeaderProps {
     onOpenFilters: () => void;
+    onOpenCreate: () => void;
 }
 
-export default function Header({ onOpenFilters }: HeaderProps) {
+export default function Header({ onOpenFilters, onOpenCreate }: HeaderProps) {
     return (
         <header className="d-flex align-items-center justify-content-between" style={{paddingTop: "2rem"}}>
             <section>
@@ -13,7 +14,7 @@ export default function Header({ onOpenFilters }: HeaderProps) {
                 <p>Centralize, organize e gerencie seus clientes</p>
             </section>
             <section className='d-flex gap-2 '>
-                <Button variant="primary">
+                <Button variant="primary" onClick={onOpenCreate}>
                     <Plus size={18} /> Novo Cliente
                 </Button>
                 <Button variant='outline-primary' onClick={onOpenFilters}>
