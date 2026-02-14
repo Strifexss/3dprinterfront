@@ -1,6 +1,6 @@
 # Documentação: Como Criar uma Listagem de Clientes (Atualizada)
 
-Esta documentação descreve o padrão visual, estrutura de pastas, uso de componentes, integração com API e mapeamento dos campos para criar uma listagem de clientes. Use este padrão para facilitar a criação de novas telas.
+Esta documentação descreve o padrao visual, estrutura de pastas, uso de componentes, integracao com API e mapeamento dos campos para criar uma listagem de clientes. Use este padrao para facilitar a criacao de novas telas.
 
 ## Estrutura de Pastas
 
@@ -9,40 +9,48 @@ src/
   app/
     clientes/
       components/
-        Drawer.tsx         # Drawer lateral para filtros
-        header.tsx         # Header com título, botão Novo Cliente e botão Filtros
-      clientes.module.css  # Estilos específicos da página de clientes
-      data.ts              # Dados mocados para a listagem
-      columns.ts           # Definição das colunas da tabela (campos: nome, razão social, cpf/cnpj, tipo pessoa, status, email, telefone)
-      useClientes.ts       # Hook para manipulação dos dados (integração real com API)
-      page.tsx             # Página principal da listagem
+        ClientesListagem.tsx    # Conteudo da listagem (filtros ativos + card da tabela)
+        Drawer.tsx              # Drawer lateral para filtros
+        DrawerCreateCliente.tsx # Drawer de criacao (Offcanvas)
+        FormCreateCliente.tsx   # Formulario e logica de submit
+        header.tsx              # Header com titulo, botao Novo Cliente e botao Filtros
+      clientes.module.css       # Estilos especificos da pagina de clientes
+      columns.ts                # Definicao das colunas da tabela (campos: nome, razao social, cpf/cnpj, tipo pessoa, status, email, telefone)
+      useClientes.ts            # Hook para manipulacao dos dados (integracao real com API)
+      page.tsx                  # Pagina principal da listagem
   components/
     ClientesTable.tsx      # Componente de tabela reutilizável para clientes
+    FiltrosAtivos.tsx       # Chips com filtros ativos + botao limpar
 ```
 
 ## Componentes e Funções
 
 ### 1. **Header** (`clientes/components/header.tsx`)
-- Exibe o título da página ("Clientes").
-- Botão "Novo Cliente": para futuras ações de cadastro.
-- Botão "Filtros": abre o Drawer lateral de filtros.
-- Recebe a prop `onOpenFilters` para controlar a abertura do Drawer.
+- Exibe o titulo da pagina ("Clientes").
+- Botao "Novo Cliente": abre o Drawer de criacao.
+- Botao "Filtros": abre o Drawer lateral de filtros.
+- Recebe as props `onOpenCreate` e `onOpenFilters`.
 
-### 2. **Drawer** (`clientes/components/Drawer.tsx`)
+### 2. **Drawer (Filtros)** (`clientes/components/Drawer.tsx`)
 - Drawer lateral (Offcanvas) que aparece da direita para a esquerda.
-- Usado para exibir filtros avançados.
-- Recebe as props `show` (boolean) e `onHide` (função para fechar).
-- O conteúdo do filtro pode ser adicionado dentro do `<Offcanvas.Body>`.
-- O restante da tela fica com efeito de blur enquanto o Drawer está aberto.
+- Usado para filtros (nome, CPF/CNPJ, tipo de pessoa).
+- Recebe `show`, `onHide` e `onFilter`.
+- Ao enviar, propaga filtros e fecha o drawer.
 
-### 3. **ClientesTable** (`components/ClientesTable.tsx`)
-- Componente de tabela reutilizável para exibir os dados dos clientes.
-- Recebe as colunas e os dados via props.
-- Utiliza o componente `ReactTable` (TanStack Table) para renderização.
-- Exibe os campos retornados pela API: nome, razão social, cpf/cnpj, tipo pessoa, status, email, telefone.
+### 3. **ClientesListagem** (`clientes/components/ClientesListagem.tsx`)
+- Componente que centraliza o conteudo da listagem.
+- Renderiza `FiltrosAtivos` e o card com `ClientesTable`.
+- Aplica o blur no conteudo quando `showDrawer` esta ativo.
 
-### 4. **useClientes** (`clientes/useClientes.ts`)
-- Hook React responsável por buscar a lista de clientes da API (`/api/clients`).
+### 4. **ClientesTable** (`components/ClientesTable.tsx`)
+- Componente de tabela reutilizavel para exibir os dados dos clientes.
+- Recebe `filters` e `reloadKey` para refazer a busca.
+- Utiliza `ReactTable` para renderizacao.
+- Exibe campos retornados pela API: nome, razao social, cpf/cnpj, tipo pessoa, status, email, telefone.
+
+### 5. **useClientes** (`clientes/useClientes.ts`)
+- Hook React responsavel por buscar a lista de clientes da API (`/api/clients`).
+- Aceita `filters` e `reloadKey` para atualizar resultados.
 - Faz o mapeamento dos campos da API para o modelo usado na tabela.
 - Exemplo de mapeamento:
   ```ts
@@ -63,7 +71,7 @@ src/
   }
   ```
 
-### 5. **columns** (`clientes/columns.ts`)
+### 6. **columns** (`clientes/columns.ts`)
 - Define as colunas exibidas na tabela de clientes.
 - Cada coluna tem um `accessorKey` (campo do dado) e um `header` (nome exibido).
 - Exemplo:
@@ -79,16 +87,16 @@ src/
   ];
   ```
 
-### 6. **Integração com API**
+### 7. **Integracao com API**
 - A listagem de clientes utiliza a rota `/api/clients` para buscar os dados reais.
-- O hook `useClientes` faz a requisição e mapeia os campos para o modelo da tabela.
+- O hook `useClientes` faz a requisicao e mapeia os campos para o modelo da tabela.
 - Exemplo de chamada:
   ```ts
   const response = await fetchWithAuth('/api/clients', { method: 'GET', credentials: 'include' });
   ```
 
-### 7. **Estilos** (`clientes/clientes.module.css`)
-- Contém estilos para o efeito de blur quando o Drawer está aberto.
+### 8. **Estilos** (`clientes/clientes.module.css`)
+- Contem estilos para o efeito de blur quando o Drawer esta aberto.
 - Exemplo:
   ```css
   .blurred-content {
@@ -98,44 +106,73 @@ src/
   }
   ```
 
-### 8. **Página Principal** (`clientes/page.tsx`)
-- Componente principal que monta a tela:
-  - Usa o layout padrão (`MainLayout`).
-  - Renderiza o `Header`.
-  - Controla o estado de abertura do Drawer.
-  - Renderiza o Drawer de filtros.
-  - Renderiza a tabela de clientes dentro de um card branco.
-  - Aplica blur no conteúdo quando o Drawer está aberto.
+### 9. **Drawer de Criacao** (`clientes/components/DrawerCreateCliente.tsx`)
+- Offcanvas que abre por baixo para cadastro rapido.
+- Recebe `show`, `onHide` e `onSuccess`.
+- Renderiza o `FormCreateCliente`.
 
-## O que deve ter em uma listagem básica
-- Título da página.
-- Botão "Novo Cliente" (ação futura).
-- Botão "Filtros" para abrir Drawer lateral.
-- Drawer lateral para filtros (pode ser expandido com formulário).
+### 10. **FormCreateCliente** (`clientes/components/FormCreateCliente.tsx`)
+- Contem o formulario e a logica de submit.
+- Faz validacao condicional do contato.
+- Envia `POST /api/clients` e em caso de sucesso chama `onSuccess`.
+
+### 11. **Pagina Principal** (`clientes/page.tsx`)
+- Componente principal que monta a tela:
+  - Usa o layout padrao (`MainLayout`).
+  - Renderiza o `Header`.
+  - Controla o estado de abertura dos drawers.
+  - Renderiza o Drawer de filtros e o Drawer de criacao.
+  - Renderiza `ClientesListagem` com filtros e `reloadKey`.
+
+## O que deve ter em uma listagem basica
+- Titulo da pagina.
+- Botao "Novo Cliente" para abrir o drawer de criacao.
+- Botao "Filtros" para abrir drawer lateral.
+- Drawer lateral para filtros com submit e limpar.
+- Drawer de criacao com formulario e submit.
 - Tabela de dados com colunas relevantes.
-- Busca e paginação (opcional, mas recomendado).
-- Layout limpo, com área branca (card) para a tabela.
-- Efeito de blur no conteúdo ao abrir o Drawer.
+- Layout limpo, com area branca (card) para a tabela.
+- Efeito de blur no conteudo ao abrir o drawer de filtros.
+
+## Rota e Navegacao
+- Rota da listagem: `app/clientes/page.tsx` (URL `/clientes`).
+- Endpoints usados:
+  - `GET /api/clients` para listar.
+  - `POST /api/clients` para criar.
 
 ## Exemplo de Uso Real
 
 ```tsx
-import ClientesTable from '@/components/ClientesTable';
 import Header from './components/header';
 import Drawer from './components/Drawer';
-import styles from './clientes.module.css';
+import DrawerCreateCliente from './components/DrawerCreateCliente';
+import ClientesListagem from './components/ClientesListagem';
 
 export default function ClientesPage() {
   const [showDrawer, setShowDrawer] = useState(false);
+  const [showCreateDrawer, setShowCreateDrawer] = useState(false);
+  const [filters, setFilters] = useState({});
+  const [reloadKey, setReloadKey] = useState(0);
   return (
     <MainLayout>
-      <Header onOpenFilters={() => setShowDrawer(true)} />
-      <Drawer show={showDrawer} onHide={() => setShowDrawer(false)} />
-      <div className={showDrawer ? styles['blurred-content'] : ''}>
-        <section className="card p-3 border-0 shadow-sm">
-          <ClientesTable />
-        </section>
-      </div>
+      <main className="d-flex flex-column gap-2">
+        <Header
+          onOpenFilters={() => setShowDrawer(true)}
+          onOpenCreate={() => setShowCreateDrawer(true)}
+        />
+        <Drawer show={showDrawer} onHide={() => setShowDrawer(false)} onFilter={setFilters} />
+        <DrawerCreateCliente
+          show={showCreateDrawer}
+          onHide={() => setShowCreateDrawer(false)}
+          onSuccess={() => setReloadKey((prev) => prev + 1)}
+        />
+        <ClientesListagem
+          showDrawer={showDrawer}
+          filters={filters}
+          onClearFilters={() => setFilters({})}
+          reloadKey={reloadKey}
+        />
+      </main>
     </MainLayout>
   );
 }
@@ -145,10 +182,10 @@ export default function ClientesPage() {
 ---
 
 **Resumo:**
-- Use componentes reutilizáveis.
+- Use componentes reutilizaveis.
 - Defina as colunas conforme os campos da API.
-- Faça o mapeamento dos dados no hook.
+- Faca o mapeamento dos dados no hook.
 - Utilize rotas de API reais.
-- Siga o padrão visual para todas as telas de listagem.
+- Siga o padrao visual para todas as telas de listagem.
 
-Assim, novas telas de listagem podem ser criadas rapidamente, mantendo consistência e facilitando manutenção.
+Assim, novas telas de listagem podem ser criadas rapidamente, mantendo consistencia e facilitando manutencao.

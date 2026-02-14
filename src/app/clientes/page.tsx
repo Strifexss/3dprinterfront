@@ -1,12 +1,9 @@
 "use client";
 import MainLayout from '@/components/MainLayout';
-import styles from './clientes.module.css';
-import ClientesTable from '@/components/ClientesTable';
 import Header from './components/header';
-import { Offcanvas } from 'react-bootstrap';
-import FiltrosAtivos from '../../components/FiltrosAtivos';
 import Drawer from './components/Drawer';
 import DrawerCreateCliente from './components/DrawerCreateCliente';
+import ClientesListagem from './components/ClientesListagem';
 import { useState } from 'react';
 
 export default function ClientesPage() {
@@ -28,13 +25,12 @@ export default function ClientesPage() {
                     onHide={() => setShowCreateDrawer(false)}
                     onSuccess={() => setReloadKey((prev) => prev + 1)}
                 />
-                <div className={showDrawer ? styles['blurred-content'] : ''}>
-                    <FiltrosAtivos filtros={filters} onClear={() => setFilters({})} />
-                    <section className="card p-3 border-0 shadow-sm d-flex flex-column gap-2">
-                        <h4>Listagem de Clientes</h4>
-                        <ClientesTable filters={filters} reloadKey={reloadKey} />
-                    </section>
-                </div>
+                <ClientesListagem
+                    showDrawer={showDrawer}
+                    filters={filters}
+                    onClearFilters={() => setFilters({})}
+                    reloadKey={reloadKey}
+                />
             </main>
         </MainLayout>
     );
