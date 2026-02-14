@@ -10,6 +10,8 @@ import 'react-quill-new/dist/quill.bubble.css';
 import 'jsvectormap/dist/css/jsvectormap.min.css'
 import '@/assets/scss/Saas.scss';
 
+import './globals.css';
+
 import favicon from "@/assets/images/favicon.ico"
 
 export const metadata: Metadata = {

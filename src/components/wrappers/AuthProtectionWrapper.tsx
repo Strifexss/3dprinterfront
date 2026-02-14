@@ -7,19 +7,20 @@ import type { ChildrenType } from '@/types/component-props';
 import FallbackLoading from '../FallbackLoading';
 
 const AuthProtectionWrapper = ({ children }: ChildrenType) => {
-	const { isAuthenticated } = useAuthContext();
+	const { isAuthenticated, isInitializing } = useAuthContext();
 	const { push } = useRouter();
 	const pathname = usePathname();
 	const [loading, setLoading] = useState(true);
 	useEffect(() => {
+		if (isInitializing) return;
 		if (!isAuthenticated) {
 			push(`/account/login?redirectTo=${pathname}`);
-		} else {
-			setLoading(false); // User is authenticated, stop showing loading
+			return;
 		}
-	}, [push, isAuthenticated, pathname]);
+		setLoading(false); // User is authenticated, stop showing loading
+	}, [push, isAuthenticated, pathname, isInitializing]);
 
-	if (loading) {
+	if (loading || isInitializing) {
 		return <FallbackLoading />;
 	}
 	return <Suspense>{children}</Suspense>;

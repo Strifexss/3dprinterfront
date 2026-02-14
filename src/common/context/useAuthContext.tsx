@@ -1,14 +1,17 @@
 'use client';
 import type { ChildrenType } from '@/types/component-props';
-import type { User } from '@/types/User';
-import { deleteCookie, getCookie, hasCookie, setCookie } from 'cookies-next';
-import { createContext, useContext, useState } from 'react';
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { loginRequest, logoutRequest, refreshAccessToken } from '@/lib/authClient';
+import { parseCookies } from "nookies";
 
 export type AuthContextType = {
-	user: User | undefined;
-	isAuthenticated: boolean | Promise<boolean>;
-	saveSession: (session: User) => void;
-	removeSession: () => void;
+	accessToken: string | null;
+	isAuthenticated: boolean;
+	isInitializing: boolean;
+	login: (email: string, password: string) => Promise<void>;
+	logout: () => Promise<void>;
+	setAccessToken: (token: string | null) => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -21,37 +24,37 @@ export function useAuthContext() {
 	return context;
 }
 
-const authSessionKey = '_HYPER_AUTH_KEY_';
 
 export function AuthProvider({ children }: ChildrenType) {
-	const getSession = (): AuthContextType['user'] => {
-		const fetchedCookie = getCookie(authSessionKey)?.toString();
-		if (!fetchedCookie) return;
-		else return JSON.parse(fetchedCookie);
-	};
+	// Lê o access token do cookie HttpOnly no carregamento inicial (SSR/CSR)
+	const [accessToken, setAccessToken] = useState<string | null>(() => {
+		if (typeof window === 'undefined') return null;
+		const cookies = parseCookies();
+		return cookies['access_token'] ?? null;
+	});
+	const [isInitializing, setIsInitializing] = useState(false);
 
-	const [user, setUser] = useState<User | undefined>(getSession());
+	const login = useCallback(async (email: string, password: string) => {
+		const data = await loginRequest(email, password);
+		setAccessToken(data.accessToken);
+	}, []);
 
-	const saveSession = (user: User) => {
-		setCookie(authSessionKey, JSON.stringify(user));
-		setUser(user);
-	};
+	const logout = useCallback(async () => {
+		await logoutRequest();
+		setAccessToken(null);
+	}, []);
 
-	const removeSession = () => {
-		deleteCookie(authSessionKey);
-		setUser(undefined);
-	};
-
-	return (
-		<AuthContext.Provider
-			value={{
-				user,
-				isAuthenticated: hasCookie(authSessionKey),
-				saveSession,
-				removeSession,
-			}}
-		>
-			{children}
-		</AuthContext.Provider>
+	const value = useMemo(
+		() => ({
+			accessToken,
+			isAuthenticated: Boolean(accessToken),
+			isInitializing,
+			login,
+			logout,
+			setAccessToken,
+		}),
+		[accessToken, isInitializing, login, logout, setAccessToken]
 	);
+
+	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

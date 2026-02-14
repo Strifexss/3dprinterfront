@@ -15,6 +15,13 @@ export type MenuItemType = {
 
 const MENU_ITEMS: MenuItemType[] = [
     {
+        key: 'clientes',
+        label: 'Clientes',
+        isTitle: false,
+        icon: 'uil-users-alt',
+        url: '/clientes',
+    },
+    {
         key: 'navigation',
         label: 'Navigation',
         isTitle: true,

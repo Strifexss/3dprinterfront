@@ -3,12 +3,22 @@ import { NotificationProvider, ThemeProvider } from '@/common';
 import { configureFakeBackend } from '@/common/api';
 import { AuthProvider } from '@/common/context/useAuthContext';
 import type { ChildrenType } from '@/types/component-props';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // import dynamic from 'next/dynamic'
 // const LayoutProvider = dynamic(() => import('@/context/useLayoutContext').then((mod) => mod.LayoutProvider), { ssr: false })
 
 configureFakeBackend();
 const AppProvidersWrapper = ({ children }: ChildrenType) => {
+	const [queryClient] = useState(
+		() =>
+			new QueryClient({
+				defaultOptions: {
+					queries: { retry: false, refetchOnWindowFocus: false },
+				},
+			})
+	);
+
 	useEffect(() => {
 		const splashElement = document.querySelector<HTMLDivElement>('#__next_splash');
 		const splashScreen = document.querySelector('#splash-screen');
@@ -32,13 +42,13 @@ const AppProvidersWrapper = ({ children }: ChildrenType) => {
 	}, []);
 
 	return (
-		<>
-			<AuthProvider>
+		<AuthProvider>
+			<QueryClientProvider client={queryClient}>
 				<ThemeProvider>
 					<NotificationProvider>{children}</NotificationProvider>
 				</ThemeProvider>
-			</AuthProvider>
-		</>
+			</QueryClientProvider>
+		</AuthProvider>
 	);
 };
 export default AppProvidersWrapper;

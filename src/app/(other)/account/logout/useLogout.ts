@@ -2,9 +2,9 @@ import { useAuthContext } from '@/common/context/useAuthContext';
 import { useEffect } from 'react';
 
 export default function useLogout() {
-	const { removeSession } = useAuthContext();
+	const { logout } = useAuthContext();
 
 	useEffect(() => {
-		removeSession();
-	}, [removeSession]);
+		void logout();
+	}, [logout]);
 }
