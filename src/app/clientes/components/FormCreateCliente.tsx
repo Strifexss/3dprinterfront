@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
+import { ThemeSettings, useThemeContext } from '@/common/context/useThemeContext';
 import { useFetchWithAuth } from '@/lib/fetchWithAuth';
 
 interface FormCreateClienteProps {
@@ -16,6 +18,7 @@ const maskCpfCnpj = (value: string): string => {
 };
 
 export default function FormCreateCliente({ show, onHide, onSuccess }: FormCreateClienteProps) {
+  const { settings } = useThemeContext();
   const fetchWithAuth = useFetchWithAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,6 +112,11 @@ export default function FormCreateCliente({ show, onHide, onSuccess }: FormCreat
         throw new Error(errorMessage);
       }
       setSuccess(true);
+      toast.success('Cliente cadastrado com sucesso!', {
+        theme: settings.theme === ThemeSettings.theme.dark ? 'dark' : 'light',
+        position: 'top-center',
+        autoClose: 3000,
+      });
       if (onSuccess) onSuccess();
       setTimeout(() => {
         resetForm();

@@ -1,4 +1,11 @@
+import React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
+import IconifyIcon from '@/components/wrappers/IconifyIcon';
+import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'react-bootstrap';
+
+type ColumnsOptions = {
+  onDelete?: (cliente: Cliente) => void;
+};
 
 export type Cliente = {
   id: string;
@@ -11,7 +18,7 @@ export type Cliente = {
   telefone: string;
 };
 
-export const columns: ColumnDef<Cliente>[] = [
+export const getColumns = ({ onDelete }: ColumnsOptions = {}): ColumnDef<Cliente>[] => [
   {
     accessorKey: 'nome',
     header: 'Nome',
@@ -42,4 +49,44 @@ export const columns: ColumnDef<Cliente>[] = [
     accessorKey: 'telefone',
     header: 'Telefone',
   },
+  {
+    id: 'acoes',
+    header: 'Ações',
+    cell: info =>
+      React.createElement(
+        Dropdown as any,
+        { align: 'end' },
+        React.createElement(
+          DropdownToggle as any,
+          {
+            id: `cliente-acoes-${info.row.original.id}`,
+            variant: 'light',
+            size: 'sm',
+            className: 'btn-icon',
+            'aria-label': 'Abrir ações do cliente',
+          },
+          React.createElement(IconifyIcon, {
+            icon: 'lucide:menu',
+            className: 'font-18',
+          })
+        ),
+        React.createElement(
+          DropdownMenu as any,
+          null,
+          React.createElement(DropdownItem as any, { as: 'button', type: 'button' }, 'Editar'),
+          React.createElement(
+            DropdownItem as any,
+            {
+              as: 'button',
+              type: 'button',
+              className: 'text-danger',
+              onClick: () => onDelete?.(info.row.original),
+            },
+            'Excluir'
+          )
+        )
+      ),
+  },
 ];
+
+export const columns = getColumns();

@@ -1,7 +1,13 @@
 "use client";
+import { useMemo, useState } from 'react';
 import ReactTable from '@/components/table/ReactTable';
 import useClientes from '../app/clientes/useClientes';
-import { columns, Cliente } from '../app/clientes/columns';
+import { Cliente, getColumns } from '../app/clientes/columns';
+import { Button, Modal } from 'react-bootstrap';
+import { useFetchWithAuth } from '@/lib/fetchWithAuth';
+import { ToastContainer, toast } from 'react-toastify';
+import { ThemeSettings, useThemeContext } from '@/common/context/useThemeContext';
+import 'react-toastify/dist/ReactToastify.css';
 
 function SkeletonTable({ columnsCount = 7, rowsCount = 8 }) {
   return (
@@ -36,24 +42,124 @@ interface ClientesTableProps {
 }
 
 const ClientesTable = ({ filters, reloadKey }: ClientesTableProps) => {
-  const { clientesList, loading, error } = useClientes(filters, reloadKey);
+  const { settings } = useThemeContext();
+  const fetchWithAuth = useFetchWithAuth();
+  const { clientesList, loading, error, refetchClientes } = useClientes(filters, reloadKey);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [clienteToDelete, setClienteToDelete] = useState<Cliente | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  if (loading) {
-    return <SkeletonTable columnsCount={columns.length} rowsCount={8} />;
-  }
+  const columns = useMemo(
+    () =>
+      getColumns({
+        onDelete: (cliente) => {
+          setClienteToDelete(cliente);
+          setDeleteError(null);
+          setShowDeleteModal(true);
+        },
+      }),
+    []
+  );
 
-  if (error) {
-    return <p className="mb-0 text-danger">{error}</p>;
-  }
+  const closeDeleteModal = (force = false) => {
+    if (isDeleting && !force) {
+      return;
+    }
+
+    setShowDeleteModal(false);
+    setClienteToDelete(null);
+    setDeleteError(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!clienteToDelete) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try {
+      const response = await fetchWithAuth(`/api/clients/${clienteToDelete.id}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        let errorMessage = 'Erro ao excluir cliente.';
+        const text = await response.text();
+
+        if (text) {
+          try {
+            const parsed = JSON.parse(text);
+            errorMessage = parsed.error || parsed.message || errorMessage;
+          } catch {
+            errorMessage = text;
+          }
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      closeDeleteModal(true);
+      await refetchClientes();
+      toast.success('Cliente excluído com sucesso!');
+    } catch (deleteErr) {
+      setDeleteError(deleteErr instanceof Error ? deleteErr.message : 'Erro ao excluir cliente.');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   return (
-    <ReactTable<Cliente>
-      columns={columns}
-      data={clientesList}
-      pageSize={10}
-      showPagination={false}
-      theadClass="table-light"
-    />
+    <>
+      {loading ? (
+        <SkeletonTable columnsCount={columns.length} rowsCount={8} />
+      ) : error ? (
+        <p className="mb-0 text-danger">{error}</p>
+      ) : (
+        <ReactTable<Cliente>
+          columns={columns}
+          data={clientesList}
+          pageSize={10}
+          showPagination={false}
+          theadClass="table-light"
+        />
+      )}
+
+      <Modal show={showDeleteModal} onHide={() => closeDeleteModal()} centered backdrop="static">
+        <Modal.Header closeButton={!isDeleting}>
+          <Modal.Title>Confirmar exclusão</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="mb-2">
+            Deseja realmente excluir o cliente <strong>{clienteToDelete?.nome ?? '-'}</strong>?
+          </p>
+          <p className="mb-0 text-muted">Esta ação não pode ser desfeita.</p>
+          {deleteError && <div className="alert alert-danger mt-3 mb-0 py-2">{deleteError}</div>}
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => closeDeleteModal()} disabled={isDeleting}>
+            Cancelar
+          </Button>
+          <Button variant="danger" onClick={handleConfirmDelete} disabled={isDeleting || !clienteToDelete}>
+            {isDeleting ? 'Excluindo...' : 'Excluir'}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <ToastContainer
+        position="top-center"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme={settings.theme === ThemeSettings.theme.dark ? 'dark' : 'light'}
+        style={{ zIndex: 2000 }}
+      />
+    </>
   );
 };
 
