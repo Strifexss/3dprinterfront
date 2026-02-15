@@ -5,6 +5,7 @@ import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'react-boot
 
 type ColumnsOptions = {
   onDelete?: (cliente: Cliente) => void;
+  onEdit?: (cliente: any) => void;
 };
 
 export type Cliente = {
@@ -18,7 +19,7 @@ export type Cliente = {
   telefone: string;
 };
 
-export const getColumns = ({ onDelete }: ColumnsOptions = {}): ColumnDef<Cliente>[] => [
+export const getColumns = ({ onDelete, onEdit }: ColumnsOptions = {}): ColumnDef<Cliente>[] => [
   {
     accessorKey: 'nome',
     header: 'Nome',
@@ -32,7 +33,7 @@ export const getColumns = ({ onDelete }: ColumnsOptions = {}): ColumnDef<Cliente
     accessorKey: 'cpf_cnpj',
     header: 'CPF/CNPJ',
   },
-  {
+  { 
     accessorKey: 'tipo_pessoa',
     header: 'Tipo',
     cell: info => info.getValue() === 'F' ? 'Física' : 'Jurídica',
@@ -73,7 +74,15 @@ export const getColumns = ({ onDelete }: ColumnsOptions = {}): ColumnDef<Cliente
         React.createElement(
           DropdownMenu as any,
           null,
-          React.createElement(DropdownItem as any, { as: 'button', type: 'button' }, 'Editar'),
+          React.createElement(
+            DropdownItem as any,
+            {
+              as: 'button',
+              type: 'button',
+              onClick: () => onEdit?.(info.row.original),
+            },
+            'Editar'
+          ),
           React.createElement(
             DropdownItem as any,
             {

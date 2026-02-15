@@ -42,11 +42,15 @@ src/
 - Renderiza `FiltrosAtivos` e o card com `ClientesTable`.
 - Aplica o blur no conteudo quando `showDrawer` esta ativo.
 
+
 ### 4. **ClientesTable** (`components/ClientesTable.tsx`)
-- Componente de tabela reutilizavel para exibir os dados dos clientes.
+- Componente de tabela reutilizável para exibir os dados dos clientes.
 - Recebe `filters` e `reloadKey` para refazer a busca.
-- Utiliza `ReactTable` para renderizacao.
-- Exibe campos retornados pela API: nome, razao social, cpf/cnpj, tipo pessoa, status, email, telefone.
+- Utiliza `ReactTable` para renderização.
+- Exibe campos retornados pela API: nome, razão social, cpf/cnpj, tipo pessoa, status, email, telefone.
+- Possui coluna de ações (Editar/Excluir) com menu dropdown.
+- Permite edição inline via Drawer e exclusão com confirmação modal.
+- Feedback visual com Toast para sucesso/erro.
 
 ### 5. **useClientes** (`clientes/useClientes.ts`)
 - Hook React responsavel por buscar a lista de clientes da API (`/api/clients`).
@@ -125,20 +129,38 @@ src/
   - Renderiza `ClientesListagem` com filtros e `reloadKey`.
 
 ## O que deve ter em uma listagem basica
-- Titulo da pagina.
-- Botao "Novo Cliente" para abrir o drawer de criacao.
-- Botao "Filtros" para abrir drawer lateral.
+
+- Título da página.
+- Botão "Novo Cliente" para abrir o drawer de criação.
+- Botão "Filtros" para abrir drawer lateral.
 - Drawer lateral para filtros com submit e limpar.
-- Drawer de criacao com formulario e submit.
-- Tabela de dados com colunas relevantes.
-- Layout limpo, com area branca (card) para a tabela.
-- Efeito de blur no conteudo ao abrir o drawer de filtros.
+- Drawer de criação com formulário e submit.
+- Tabela de dados com colunas:
+  - Nome
+  - Razão Social
+  - CPF/CNPJ
+  - Tipo de Pessoa
+  - Status (Ativo/Inativo)
+  - Email
+  - Telefone
+  - Ações (Editar/Excluir)
+- Menu de ações por linha (dropdown).
+- Edição inline via Drawer.
+- Exclusão com confirmação modal.
+- Feedback visual (Toast) para sucesso/erro.
+- Layout limpo, com área branca (card) para a tabela.
+- Efeito de blur no conteúdo ao abrir o drawer de filtros.
+- Filtros ativos exibidos como chips.
+- Integração com API para GET, POST e PUT (edição).
 
 ## Rota e Navegacao
+
 - Rota da listagem: `app/clientes/page.tsx` (URL `/clientes`).
 - Endpoints usados:
   - `GET /api/clients` para listar.
   - `POST /api/clients` para criar.
+  - `PUT /api/clients/{id}` para editar.
+  - `DELETE /api/clients/{id}` para excluir.
 
 ## Exemplo de Uso Real
 
@@ -166,6 +188,7 @@ export default function ClientesPage() {
           onHide={() => setShowCreateDrawer(false)}
           onSuccess={() => setReloadKey((prev) => prev + 1)}
         />
+        {/* DrawerCreateCliente também é usado para edição, passando cliente e modoEdicao=true */}
         <ClientesListagem
           showDrawer={showDrawer}
           filters={filters}
@@ -182,10 +205,14 @@ export default function ClientesPage() {
 ---
 
 **Resumo:**
-- Use componentes reutilizaveis.
+
+- Use componentes reutilizáveis.
 - Defina as colunas conforme os campos da API.
-- Faca o mapeamento dos dados no hook.
-- Utilize rotas de API reais.
-- Siga o padrao visual para todas as telas de listagem.
+- Faça o mapeamento dos dados no hook.
+- Utilize rotas de API reais (GET, POST, PUT, DELETE).
+- Siga o padrão visual para todas as telas de listagem.
+- Implemente ações de edição e exclusão.
+- Exiba feedback visual para o usuário.
+- Mostre filtros ativos e permita limpar.
 
 Assim, novas telas de listagem podem ser criadas rapidamente, mantendo consistencia e facilitando manutencao.

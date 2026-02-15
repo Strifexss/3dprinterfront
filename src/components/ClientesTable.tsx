@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import ReactTable from '@/components/table/ReactTable';
 import useClientes from '../app/clientes/useClientes';
 import { Cliente, getColumns } from '../app/clientes/columns';
+import DrawerCreateCliente from '../app/clientes/components/DrawerCreateCliente';
 import { Button, Modal } from 'react-bootstrap';
 import { useFetchWithAuth } from '@/lib/fetchWithAuth';
 import { ToastContainer, toast } from 'react-toastify';
@@ -50,6 +51,9 @@ const ClientesTable = ({ filters, reloadKey }: ClientesTableProps) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  const [showEditDrawer, setShowEditDrawer] = useState(false);
+  const [clienteEditando, setClienteEditando] = useState<Cliente | null>(null);
+
   const columns = useMemo(
     () =>
       getColumns({
@@ -57,6 +61,10 @@ const ClientesTable = ({ filters, reloadKey }: ClientesTableProps) => {
           setClienteToDelete(cliente);
           setDeleteError(null);
           setShowDeleteModal(true);
+        },
+        onEdit: (cliente) => {
+          setClienteEditando(cliente);
+          setShowEditDrawer(true);
         },
       }),
     []
@@ -118,13 +126,25 @@ const ClientesTable = ({ filters, reloadKey }: ClientesTableProps) => {
       ) : error ? (
         <p className="mb-0 text-danger">{error}</p>
       ) : (
-        <ReactTable<Cliente>
-          columns={columns}
-          data={clientesList}
-          pageSize={10}
-          showPagination={false}
-          theadClass="table-light"
-        />
+        <>
+          <ReactTable<Cliente>
+            columns={columns}
+            data={clientesList}
+            pageSize={10}
+            showPagination={false}
+            theadClass="table-light"
+          />
+          <DrawerCreateCliente
+            show={showEditDrawer}
+            onHide={() => {
+              setShowEditDrawer(false);
+              setClienteEditando(null);
+            }}
+            onSuccess={refetchClientes}
+            cliente={clienteEditando}
+            modoEdicao={true}
+          />
+        </>
       )}
 
       <Modal show={showDeleteModal} onHide={() => closeDeleteModal()} centered backdrop="static">

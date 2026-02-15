@@ -3,10 +3,29 @@ import { toast } from 'react-toastify';
 import { ThemeSettings, useThemeContext } from '@/common/context/useThemeContext';
 import { useFetchWithAuth } from '@/lib/fetchWithAuth';
 
+// Cliente para edição pode ter contatos, então defino tipo parcial
+type ClienteEdicao = {
+  id?: string;
+  nome?: string | null;
+  razao_social?: string | null;
+  cpf_cnpj?: string | null;
+  tipo_pessoa?: string | null;
+  contatos?: Array<{
+    nome?: string | null;
+    tipo?: string | null;
+    ddd?: string | null;
+    telefone?: string | null;
+    email?: string | null;
+    notes?: string | null;
+  }>;
+};
+
 interface FormCreateClienteProps {
   show: boolean;
   onHide: () => void;
   onSuccess?: () => void;
+  cliente?: ClienteEdicao | null;
+  modoEdicao?: boolean;
 }
 
 const maskCpfCnpj = (value: string): string => {
@@ -17,14 +36,14 @@ const maskCpfCnpj = (value: string): string => {
   return cleaned.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
 };
 
-export default function FormCreateCliente({ show, onHide, onSuccess }: FormCreateClienteProps) {
+export default function FormCreateCliente({ show, onHide, onSuccess, cliente, modoEdicao }: FormCreateClienteProps) {
   const { settings } = useThemeContext();
   const fetchWithAuth = useFetchWithAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [contatoNome, setContatoNome] = useState('');
-  const [cpfCnpjDisplay, setCpfCnpjDisplay] = useState('');
+  const [contatoNome, setContatoNome] = useState(cliente?.contatos?.[0]?.nome || '');
+  const [cpfCnpjDisplay, setCpfCnpjDisplay] = useState(cliente?.cpf_cnpj ? maskCpfCnpj(cliente.cpf_cnpj) : '');
   const formRef = useRef<HTMLFormElement>(null);
 
   const resetForm = () => {
@@ -40,8 +59,23 @@ export default function FormCreateCliente({ show, onHide, onSuccess }: FormCreat
   useEffect(() => {
     if (!show) {
       resetForm();
+    } else if (modoEdicao && cliente) {
+      setCpfCnpjDisplay(maskCpfCnpj(cliente.cpf_cnpj || ''));
+      setContatoNome(cliente.contatos?.[0]?.nome || '');
+      if (formRef.current) {
+        formRef.current.nome.value = cliente.nome || '';
+        formRef.current.razao_social.value = cliente.razao_social || '';
+        formRef.current.cpf_cnpj.value = maskCpfCnpj(cliente.cpf_cnpj || '');
+        formRef.current.tipo_pessoa.value = cliente.tipo_pessoa || '';
+        formRef.current.contato_nome.value = cliente.contatos?.[0]?.nome || '';
+        formRef.current.contato_tipo.value = cliente.contatos?.[0]?.tipo || '';
+        formRef.current.contato_ddd.value = cliente.contatos?.[0]?.ddd || '';
+        formRef.current.contato_telefone.value = cliente.contatos?.[0]?.telefone || '';
+        formRef.current.contato_email.value = cliente.contatos?.[0]?.email || '';
+        formRef.current.contato_notes.value = cliente.contatos?.[0]?.notes || '';
+      }
     }
-  }, [show]);
+  }, [show, modoEdicao, cliente]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,8 +127,14 @@ export default function FormCreateCliente({ show, onHide, onSuccess }: FormCreat
     };
 
     try {
-      const response = await fetchWithAuth('/api/clients', {
-        method: 'POST',
+      let url = '/api/clients';
+      let method = 'POST';
+      if (modoEdicao && cliente?.id) {
+        url = `/api/clients/${cliente.id}`;
+        method = 'PUT';
+      }
+      const response = await fetchWithAuth(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
@@ -112,16 +152,17 @@ export default function FormCreateCliente({ show, onHide, onSuccess }: FormCreat
         throw new Error(errorMessage);
       }
       setSuccess(true);
-      toast.success('Cliente cadastrado com sucesso!', {
-        theme: settings.theme === ThemeSettings.theme.dark ? 'dark' : 'light',
-        position: 'top-center',
-        autoClose: 3000,
-      });
+      toast.success(
+        modoEdicao ? 'Cliente editado com sucesso!' : 'Cliente cadastrado com sucesso!',
+        {
+          theme: settings.theme === ThemeSettings.theme.dark ? 'dark' : 'light',
+          position: 'top-center',
+          autoClose: 3000,
+        }
+      );
       if (onSuccess) onSuccess();
-      setTimeout(() => {
-        resetForm();
-        onHide();
-      }, 1200);
+      resetForm();
+      onHide();
     } catch (err: any) {
       setError(err.message || 'Erro ao cadastrar cliente.');
     } finally {
