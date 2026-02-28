@@ -1,6 +1,8 @@
+import type { User } from '@/types/User';
 export type LoginResponse = {
 	accessToken: string;
 	expiresIn?: number;
+	user?: User;
 };
 
 export type RefreshResponse = {
@@ -32,12 +34,17 @@ export const loginRequest = async (email: string, password: string): Promise<Log
 		throw new Error(data?.error ?? data?.message ?? 'Login failed');
 	}
 
-	const data = await parseJsonSafe<LoginResponse>(res);
+	// Tenta pegar o user do payload, se existir
+	const data = await parseJsonSafe<any>(res);
 	if (!data?.accessToken) {
 		throw new Error('Login did not return access token');
 	}
-
-	return data;
+	// Se vier user, retorna junto
+	return {
+		accessToken: data.accessToken,
+		expiresIn: data.expiresIn,
+		user: data.user ?? undefined,
+	};
 };
 
 export const logoutRequest = async (): Promise<void> => {

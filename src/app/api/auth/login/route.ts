@@ -21,6 +21,7 @@ type LoginResponse = {
 };
 
 export async function POST(req: NextRequest) {
+	
 	if (!AUTH_SERVER_URL) {
 		return NextResponse.json({ error: 'AUTH_SERVER_URL is not configured' }, { status: 500 });
 	}
@@ -41,17 +42,19 @@ export async function POST(req: NextRequest) {
 		return NextResponse.json(errorBody ?? { error: 'Auth server error' }, { status: authRes.status });
 	}
 
-	const data = await parseJsonSafe<LoginResponse>(authRes);
-    
-	const accessToken = data?.accessToken ?? data?.token;
+	const data = await parseJsonSafe<any>(authRes);
+
+	const accessToken = data?.token;
+	const user = data?.user ?? null;
+	
 	if (!accessToken) {
 		return NextResponse.json({ error: 'Auth server response missing access token' }, { status: 502 });
 	}
 
-    const res = NextResponse.json({ accessToken, expiresIn: data?.expiresIn ?? null });
-    setAccessTokenCookie(res, accessToken);
-    if (data?.refreshToken) {
-        setRefreshCookie(res, data.refreshToken);
-    }
-    return res;
+	const res = NextResponse.json({ accessToken, expiresIn: data?.expiresIn ?? null, user });
+	setAccessTokenCookie(res, accessToken);
+	if (data?.refreshToken) {
+		setRefreshCookie(res, data.refreshToken);
+	}
+	return res;
 }

@@ -5,10 +5,11 @@ import { useToggle } from '@/hooks';
 import Link from 'next/link';
 import type { StaticImageData } from 'next/image';
 import Image from 'next/image';
+import React from 'react';
 
 type ProfileDropdownProps = {
 	menuItems: Array<ProfileOption>;
-	userImage: StaticImageData;
+	userImage: React.ReactNode;
 	username: string;
 	userTitle?: string;
 };
@@ -26,7 +27,7 @@ const ProfileDropdown = ({ userTitle, username, menuItems, userImage }: ProfileD
 				className="nav-link dropdown-toggle arrow-none nav-user px-2"
 			>
 				<span className="account-user-avatar">
-					<Image src={userImage} className="rounded-circle" width={32} alt="user" />
+					{userImage}
 				</span>
 				<span className="d-lg-flex flex-column gap-1 d-none">
 					<h5 className="my-0">{username}</h5>

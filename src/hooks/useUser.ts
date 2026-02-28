@@ -1,28 +1,17 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { useFetchWithAuth } from '@/lib/fetchWithAuth';
-
-type User = {
-	id?: string;
-	email?: string;
-	name?: string;
-	[key: string]: unknown;
-};
-
-const fetchUser = async (fetchWithAuth: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) => {
-	const res = await fetchWithAuth('/api/me');
-	if (!res.ok) {
-		throw new Error('Failed to load user');
-	}
-	return (await res.json()) as User;
-};
+import { useAuthContext } from '@/common/context/useAuthContext';
+import { useEffect } from 'react';
 
 export default function useUser() {
-	const fetchWithAuth = useFetchWithAuth();
+	const { user, setUser } = useAuthContext();
 
-	return useQuery({
-		queryKey: ['me'],
-		queryFn: () => fetchUser(fetchWithAuth),
-	});
+	useEffect(() => {
+		if (!user && typeof window !== 'undefined') {
+			const stored = localStorage.getItem('user');
+			if (stored) setUser(JSON.parse(stored));
+		}
+	}, [user, setUser]);
+
+	return { data: user, setUser };
 }

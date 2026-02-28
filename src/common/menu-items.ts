@@ -15,6 +15,13 @@ export type MenuItemType = {
 
 const MENU_ITEMS: MenuItemType[] = [
     {
+        key: 'impressoras',
+        label: 'Impressoras',
+        isTitle: false,
+        icon: 'uil-print',
+        url: '/impressoras',
+    },
+    {
         key: 'clientes',
         label: 'Clientes',
         isTitle: false,

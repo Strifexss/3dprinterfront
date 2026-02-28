@@ -16,10 +16,11 @@ import logoSm from '@/assets/images/logo-sm.png';
 import logoDarkSm from '@/assets/images/logo-dark-sm.png';
 import {ThemeSettings, useThemeContext} from '@/common';
 import useThemeCustomizer from '@/components/ThemeCustomizer/useThemeCustomizer';
-import {useViewport} from '@/hooks';
+import {useUser, useViewport} from '@/hooks';
 import Link from 'next/link';
 import Image from 'next/image';
 import {useEffect, useState} from "react";
+import { User } from 'lucide-react';
 
 type TopbarProps = {
     topbarDark?: boolean;
@@ -35,6 +36,8 @@ const Topbar = ({topbarDark, toggleMenu, navOpen}: TopbarProps) => {
     const {width} = useViewport();
 
     const [prevSideBarType, setPrevSideBarType] = useState(ThemeSettings.sidebar.size.condensed);
+
+    const { data: user } = useUser();
 
     /**
      * Toggle the leftmenu when having mobile screen
@@ -131,23 +134,9 @@ const Topbar = ({topbarDark, toggleMenu, navOpen}: TopbarProps) => {
                             <span/>
                         </div>
                     </button>
-
-                    <TopbarSearch options={searchOptions}/>
                 </div>
 
                 <ul className="topbar-menu d-flex align-items-center gap-3">
-                    <li className="dropdown d-lg-none">
-                        <SearchDropdown/>
-                    </li>
-                    <li className="dropdown">
-                        <LanguageDropdown/>
-                    </li>
-                    <li className="dropdown notification-list">
-                        <NotificationDropdown notifications={notifications}/>
-                    </li>
-                    <li className="dropdown d-none d-sm-inline-block">
-                        <AppsDropdown/>
-                    </li>
                     <li className="d-none d-sm-inline-block">
                         <button className="nav-link dropdown-toggle end-bar-toggle arrow-none btn btn-link shadow-none"
                                 onClick={handleRightSideBar}>
@@ -168,8 +157,7 @@ const Topbar = ({topbarDark, toggleMenu, navOpen}: TopbarProps) => {
                     </li>
 
                     <li className="dropdown">
-                        <ProfileDropdown userImage={userImage} menuItems={profileMenus} username={'Dominic Keller'}
-                                         userTitle={'Founder'}/>
+                        <ProfileDropdown userImage={<User/>} menuItems={profileMenus} username={user?.name || 'User'}/>
                     </li>
                 </ul>
             </div>

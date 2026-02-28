@@ -1,6 +1,6 @@
 
 interface FiltrosAtivosProps {
-  filtros: { nome?: string; cpf_cnpj?: string; tipo_pessoa?: string };
+  filtros: Record<string, string | undefined>;
   onClear: () => void;
 }
 
