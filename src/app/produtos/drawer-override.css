@@ -1,0 +1,25 @@
+/* Drawer override styles for Produtos */
+.offcanvas {
+  width: 400px !important;
+}
+
+.drawer-quick.drawer-create-produto {
+  width: 100% !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+}
+
+.drawer-quick.drawer-create-produto .offcanvas-body {
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+
+@media (max-width: 576px) {
+  .offcanvas {
+    width: 100% !important;
+  }
+}

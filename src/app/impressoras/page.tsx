@@ -9,6 +9,7 @@ import { useState } from 'react';
 export default function ImpressorasPage() {
   const [showDrawer, setShowDrawer] = useState(false);
   const [showCreateDrawer, setShowCreateDrawer] = useState(false);
+
   const [filters, setFilters] = useState<{
     name?: string;
     model?: string;
@@ -18,6 +19,7 @@ export default function ImpressorasPage() {
     status?: string;
     location?: string;
   }>({});
+  
   const [reloadKey, setReloadKey] = useState(0);
 
   return (

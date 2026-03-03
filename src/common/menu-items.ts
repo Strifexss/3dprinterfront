@@ -29,6 +29,13 @@ const MENU_ITEMS: MenuItemType[] = [
         url: '/clientes',
     },
     {
+        key: 'produtos',
+        label: 'Produtos',
+        isTitle: false,
+        icon: 'uil-box',
+        url: '/produtos',
+    },
+    {
         key: 'navigation',
         label: 'Navigation',
         isTitle: true,

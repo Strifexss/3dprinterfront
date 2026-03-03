@@ -81,11 +81,11 @@ const ReactTable = <RowType,>({
 			{isSearchable && (
 				<div className={classNames(searchBoxClass)}>
 					<span className="d-flex align-items-center">
-						Search :
+						Pesquisar :
 						<input
 							value={globalFilter ?? ''}
 							onChange={(e) => table.setGlobalFilter(e.target.value)}
-							placeholder="Search..."
+							placeholder="Pesquisar..."
 							className="form-control w-auto ms-1"
 						/>
 					</span>

@@ -1,0 +1,5 @@
+.blurred-content {
+  filter: blur(2px);
+  pointer-events: none;
+  user-select: none;
+}

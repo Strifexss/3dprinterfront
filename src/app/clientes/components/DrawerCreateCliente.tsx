@@ -19,7 +19,7 @@ function DrawerCreateCliente({ show, onHide, onSuccess, cliente, modoEdicao }: D
       show={show}
       onHide={onHide}
       placement="bottom"
-      style={{ height: '100vh' }}
+      style={{ height: '100vh', }}
       backdrop="static"
       scroll={false}
       className="drawer-quick drawer-create-cliente"

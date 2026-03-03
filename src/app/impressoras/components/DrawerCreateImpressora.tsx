@@ -22,7 +22,7 @@ export default function DrawerCreateImpressora({
       show={show}
       onHide={onHide}
       placement="bottom"
-      style={{ height: '100vh' }}
+      style={{ height: '100vh', width: "100vw" }}
       backdrop="static"
       scroll={false}
       className="drawer-quick drawer-create-impressora"
