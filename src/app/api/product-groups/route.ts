@@ -39,3 +39,40 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(data ?? []);
 }
+
+export async function POST(req: NextRequest) {
+  if (!AUTH_SERVER_URL) {
+    return NextResponse.json({ error: 'AUTH_SERVER_URL is not configured' }, { status: 500 });
+  }
+
+  const token = getBearerToken(req);
+  if (!token) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  let body: any = null;
+  try {
+    body = await req.json();
+  } catch (e) {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  const url = buildAuthUrl(PRODUCT_GROUPS_PATH);
+  const upstreamRes = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+
+  const data = await parseJsonSafe<unknown>(upstreamRes);
+  if (!upstreamRes.ok) {
+    return NextResponse.json(data ?? { error: 'Product groups server error' }, { status: upstreamRes.status });
+  }
+
+  return NextResponse.json(data ?? {});
+}

@@ -7,6 +7,7 @@ import ProdutosListagem from '@/app/produtos/components/ProdutosListagem';
 import ManageGroupsModal from '@/app/produtos/components/ManageGroupsModal';
 import useProductGroups from '@/app/produtos/useProductGroups';
 import { useState } from 'react';
+import { ToastContainer } from 'react-toastify';
 
 export default function ProdutosPage() {
   const [showDrawer, setShowDrawer] = useState(false);
@@ -23,7 +24,7 @@ export default function ProdutosPage() {
   }>({});
   
   const [reloadKey, setReloadKey] = useState(0);
-  const { data: groups, loading: groupsLoading } = useProductGroups(showManageGroupsModal);
+  const { data: groups, loading: groupsLoading, refetch: refetchGroups } = useProductGroups(showManageGroupsModal);
 
   return (
     <MainLayout>
@@ -39,13 +40,20 @@ export default function ProdutosPage() {
           onHide={() => setShowCreateDrawer(false)}
           onSuccess={() => setReloadKey((prev) => prev + 1)}
         />
-        <ManageGroupsModal show={showManageGroupsModal} onHide={() => setShowManageGroupsModal(false)} groups={groups} loading={groupsLoading} />
+        <ManageGroupsModal 
+          show={showManageGroupsModal}
+          onHide={() => setShowManageGroupsModal(false)} 
+          groups={groups}
+          loading={groupsLoading}
+          onRefresh={refetchGroups}
+        />
         <ProdutosListagem
           showDrawer={showDrawer}
           filters={filters}
           onClearFilters={() => setFilters({})}
           reloadKey={reloadKey}
         />
+        <ToastContainer/>
       </main>
     </MainLayout>
   );

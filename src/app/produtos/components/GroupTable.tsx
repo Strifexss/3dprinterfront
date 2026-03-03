@@ -1,10 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { ProductGroup } from "../mocks/groups.mock"
+import { toast } from 'react-toastify'
+import { ProductGroup } from "@/types/product-group"
+import { useFetchWithAuth } from '@/lib/fetchWithAuth'
+import { ThemeSettings, useThemeContext } from '@/common/context/useThemeContext'
 
 interface Props {
     groups: ProductGroup[]
+    onRefresh?: () => void
 }
 
 interface EditData {
@@ -13,9 +17,12 @@ interface EditData {
     is_active: boolean
 }
 
-export default function GroupsTable({ groups }: Props) {
+export default function GroupsTable({ groups, onRefresh }: Props) {
     const [editingId, setEditingId] = useState<string | null>(null)
     const [editData, setEditData] = useState<EditData | null>(null)
+    const [saving, setSaving] = useState(false)
+    const fetchWithAuth = useFetchWithAuth()
+    const { settings } = useThemeContext()
 
     const handleEdit = (group: ProductGroup) => {
         setEditingId(group.id)
@@ -31,10 +38,52 @@ export default function GroupsTable({ groups }: Props) {
         setEditData(null)
     }
 
-    const handleSave = () => {
-        // Por enquanto apenas cancela - será implementado depois
-        setEditingId(null)
-        setEditData(null)
+    const handleSave = async () => {
+        if (!editingId || !editData) return
+        
+        setSaving(true)
+        try {
+            const response = await fetchWithAuth(`/api/product-groups/${editingId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(editData),
+            })
+
+            if (!response.ok) {
+                let errorMessage = 'Erro ao salvar grupo.'
+                const text = await response.text()
+                if (text) {
+                    try {
+                        const parsed = JSON.parse(text)
+                        errorMessage = parsed.error || parsed.message || errorMessage
+                    } catch {
+                        errorMessage = text
+                    }
+                }
+                throw new Error(errorMessage)
+            }
+
+            toast.success('Grupo editado com sucesso!', {
+                theme: settings.theme === ThemeSettings.theme.dark ? 'dark' : 'light',
+                position: 'top-center',
+                autoClose: 3000,
+            })
+            
+            setEditingId(null)
+            setEditData(null)
+            
+            if (onRefresh) {
+                onRefresh()
+            }
+        } catch (err: any) {
+            toast.error(err.message || 'Erro ao salvar grupo.', {
+                theme: settings.theme === ThemeSettings.theme.dark ? 'dark' : 'light',
+                position: 'top-center',
+                autoClose: 3000,
+            })
+        } finally {
+            setSaving(false)
+        }
     }
 
     const handleInputChange = (field: keyof EditData, value: any) => {
@@ -111,10 +160,11 @@ export default function GroupsTable({ groups }: Props) {
                                                 type="button"
                                                 className="btn btn-sm btn-success"
                                                 onClick={handleSave}
-                                                disabled={!isValidForm}
+                                                disabled={!isValidForm || saving}
                                                 title="Salvar alterações"
                                             >
-                                                <i className="bi bi-check" /> Salvar
+                                                {saving ? <span className="spinner-border spinner-border-sm me-2" /> : <i className="bi bi-check me-1" />}
+                                                {saving ? 'Salvando...' : 'Salvar'}
                                             </button>
                                             <button
                                                 type="button"

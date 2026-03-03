@@ -9,17 +9,18 @@ interface ManageGroupsModalProps {
   onHide: () => void;
   groups: ProductGroup[];
   loading: boolean;
+  onRefresh?: () => void;
 }
 
-export default function ManageGroupsModal({ show, onHide, groups, loading }: ManageGroupsModalProps) {
+export default function ManageGroupsModal({ show, onHide, groups, loading, onRefresh }: ManageGroupsModalProps) {
   return (
     <Modal show={show} onHide={onHide} centered size="lg">
       <Modal.Header closeButton>
         <Modal.Title>Gerenciar grupos</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <GroupsForm/>
-        {loading ? <GroupTableSkeleton /> : <GroupsTable groups={groups} />}
+        <GroupsForm onSuccess={onRefresh} />
+        {loading ? <GroupTableSkeleton /> : <GroupsTable groups={groups} onRefresh={onRefresh} />}
       </Modal.Body>
     </Modal>
   );
