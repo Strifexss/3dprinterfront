@@ -18,8 +18,8 @@ function DrawerCreateCliente({ show, onHide, onSuccess, cliente, modoEdicao }: D
     <Offcanvas
       show={show}
       onHide={onHide}
-      placement="bottom"
-      style={{ height: '100vh', }}
+      placement="end"
+      style={{ height: '100vh', width: '50vw' }}
       backdrop="static"
       scroll={false}
       className="drawer-quick drawer-create-cliente"

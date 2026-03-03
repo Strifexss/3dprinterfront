@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Modal, Button } from 'react-bootstrap'
 import { toast } from 'react-toastify'
 import { ProductGroup } from "@/types/product-group"
 import { useFetchWithAuth } from '@/lib/fetchWithAuth'
@@ -21,6 +22,10 @@ export default function GroupsTable({ groups, onRefresh }: Props) {
     const [editingId, setEditingId] = useState<string | null>(null)
     const [editData, setEditData] = useState<EditData | null>(null)
     const [saving, setSaving] = useState(false)
+    const [showDeleteModal, setShowDeleteModal] = useState(false)
+    const [groupToDelete, setGroupToDelete] = useState<ProductGroup | null>(null)
+    const [isDeleting, setIsDeleting] = useState(false)
+    const [deleteError, setDeleteError] = useState<string | null>(null)
     const fetchWithAuth = useFetchWithAuth()
     const { settings } = useThemeContext()
 
@@ -36,6 +41,67 @@ export default function GroupsTable({ groups, onRefresh }: Props) {
     const handleCancel = () => {
         setEditingId(null)
         setEditData(null)
+    }
+
+    const closeDeleteModal = (force = false) => {
+        if (isDeleting && !force) {
+            return
+        }
+
+        setShowDeleteModal(false)
+        setGroupToDelete(null)
+        setDeleteError(null)
+    }
+
+    const handleDeleteClick = (group: ProductGroup) => {
+        setGroupToDelete(group)
+        setDeleteError(null)
+        setShowDeleteModal(true)
+    }
+
+    const handleConfirmDelete = async () => {
+        if (!groupToDelete) {
+            return
+        }
+
+        setIsDeleting(true)
+        setDeleteError(null)
+
+        try {
+            const response = await fetchWithAuth(`/api/product-groups/${groupToDelete.id}`, {
+                method: 'DELETE',
+            })
+
+            if (!response.ok) {
+                let errorMessage = 'Erro ao excluir grupo.'
+                const text = await response.text()
+
+                if (text) {
+                    try {
+                        const parsed = JSON.parse(text)
+                        errorMessage = parsed.error || parsed.message || errorMessage
+                    } catch {
+                        errorMessage = text
+                    }
+                }
+
+                throw new Error(errorMessage)
+            }
+
+            closeDeleteModal(true)
+            if (onRefresh) {
+                onRefresh()
+            }
+            toast.success('Grupo excluído com sucesso!', {
+                theme: settings.theme === ThemeSettings.theme.dark ? 'dark' : 'light',
+                position: 'top-center',
+                autoClose: 3000,
+            })
+        } catch (deleteErr) {
+            setDeleteError(deleteErr instanceof Error ? deleteErr.message : 'Erro ao excluir grupo.')
+        } finally {
+            setIsDeleting(false)
+        }
     }
 
     const handleSave = async () => {
@@ -97,24 +163,26 @@ export default function GroupsTable({ groups, onRefresh }: Props) {
 
     const isValidForm = editData && editData.name.trim() !== ''
     const isAnyEditing = editingId !== null
+    const isAnyDeleting = showDeleteModal
 
     return (
-        <div className="table-responsive h-[500px] overflow-y-scroll scrollbar-none">
-            <table className="table table-hover align-middle mb-0">
-                <thead className="table-light">
-                    <tr>
-                        <th>Nome</th>
-                        <th>Descrição</th>
-                        <th>Status</th>
-                        <th>Ação</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {groups.map((group) => (
-                        <tr 
-                            key={group.id}
-                            className={isAnyEditing && editingId !== group.id ? 'opacity-50 pointer-events-none' : ''}
-                        >
+        <>
+            <div className="table-responsive h-[500px] overflow-y-scroll scrollbar-none">
+                <table className="table table-hover align-middle mb-0">
+                    <thead className="table-light">
+                        <tr>
+                            <th>Nome</th>
+                            <th>Descrição</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {groups.map((group) => (
+                            <tr 
+                                key={group.id}
+                                className={isAnyEditing && editingId !== group.id ? 'opacity-50 pointer-events-none' : ''}
+                            >
                             {editingId === group.id && editData ? (
                                 // Modo Edição
                                 <>
@@ -201,7 +269,8 @@ export default function GroupsTable({ groups, onRefresh }: Props) {
                                             <button
                                                 type="button"
                                                 className="btn btn-sm btn-danger"
-                                                disabled={isAnyEditing}
+                                                onClick={() => handleDeleteClick(group)}
+                                                disabled={isAnyEditing || showDeleteModal}
                                                 title="Excluir"
                                             >
                                                 <i className="bi bi-trash" /> Excluir
@@ -215,5 +284,27 @@ export default function GroupsTable({ groups, onRefresh }: Props) {
                 </tbody>
             </table>
         </div>
+
+        <Modal show={showDeleteModal} onHide={() => closeDeleteModal()} centered>
+            <Modal.Header closeButton={!isDeleting}>
+                <Modal.Title>Confirmar exclusão</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                <p className="mb-2">
+                    Deseja realmente excluir o grupo <strong>{groupToDelete?.name ?? '-'}</strong>?
+                </p>
+                <p className="mb-0 text-muted">Esta ação não pode ser desfeita.</p>
+                {deleteError && <div className="alert alert-danger mt-3 mb-0 py-2">{deleteError}</div>}
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="secondary" onClick={() => closeDeleteModal()} disabled={isDeleting}>
+                    Cancelar
+                </Button>
+                <Button variant="danger" onClick={handleConfirmDelete} disabled={isDeleting || !groupToDelete}>
+                    {isDeleting ? 'Excluindo...' : 'Excluir'}
+                </Button>
+            </Modal.Footer>
+        </Modal>
+        </>
     )
 }
