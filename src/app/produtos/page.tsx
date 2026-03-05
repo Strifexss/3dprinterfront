@@ -6,7 +6,7 @@ import DrawerCreateProduto from '@/app/produtos/components/DrawerCreateProduto';
 import ProdutosListagem from '@/app/produtos/components/ProdutosListagem';
 import ManageGroupsModal from '@/app/produtos/components/ManageGroupsModal';
 import useProductGroups from '@/app/produtos/useProductGroups';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ToastContainer } from 'react-toastify';
 
 export default function ProdutosPage() {
@@ -53,7 +53,7 @@ export default function ProdutosPage() {
           onClearFilters={() => setFilters({})}
           reloadKey={reloadKey}
         />
-        <ToastContainer/>
+        <ToastContainer position='top-center'/>
       </main>
     </MainLayout>
   );

@@ -29,7 +29,7 @@ export default function useLogin() {
 			await loginAction(values.email, values.password);
 			navigate.push(queryParams['redirectTo'] ?? '/dashboards/analytics');
 		} catch (error: any) {
-			showNotification({ message: error.toString(), type: 'error' });
+			showNotification({ message: "Usuário ou senha incorreto", type: 'warning' });
 		} finally {
 			setLoading(false);
 		}

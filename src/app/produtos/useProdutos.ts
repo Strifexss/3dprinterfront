@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Product } from '@/types/product';
 import { useFetchWithAuth } from '@/lib/fetchWithAuth';
 
-export default function useProdutos(reloadKey?: number) {
+export default function useProdutos(reloadKey?: number, filters?: Partial<Product>) {
   const [produtos, setProdutos] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +13,16 @@ export default function useProdutos(reloadKey?: number) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchWithAuth('/api/products');
+      const queryString = filters 
+        ? new URLSearchParams(
+            Object.entries(filters)
+              .filter(([_, value]) => value !== undefined && value !== null && value !== '')
+              .map(([key, value]) => [key, String(value)])
+          ).toString()
+        : '';
+      console.log('Fazendo requisição com filtros:', filters);
+      console.log('Query string:', queryString);
+      const res = await fetchWithAuth(`/api/products?${queryString}`);
       if (!res.ok) throw new Error('Erro ao buscar produtos');
       const data = await res.json();
       setProdutos(data);
@@ -23,7 +32,7 @@ export default function useProdutos(reloadKey?: number) {
     } finally {
       setLoading(false);
     }
-  }, [fetchWithAuth]);
+  }, [fetchWithAuth, filters]);
 
   useEffect(() => {
     void refetch();
